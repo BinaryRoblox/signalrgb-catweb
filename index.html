@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Image to RGB Converter (43x43 px)</title>
+    <title>Image to RGB Converter (40x40 px)</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -21,7 +21,7 @@
     </script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
-        /* Crisp pixel rendering for the scaled 43x43 preview */
+        /* Crisp pixel rendering for the scaled 40x40 preview */
         .pixelated {
             image-rendering: -moz-crisp-edges;
             image-rendering: -webkit-crisp-edges;
@@ -59,10 +59,10 @@
         <header class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">
             <div>
                 <h1 class="text-2xl sm:text-3xl font-bold tracking-tight bg-gradient-to-r from-indigo-600 to-cyan-500 dark:from-indigo-400 dark:to-cyan-400 bg-clip-text text-transparent">
-                    RGB Extractor 43×43
+                    RGB Extractor 40×40
                 </h1>
                 <p class="mt-1 text-sm sm:text-base text-slate-600 dark:text-slate-400">
-                    Resize any image to 43×43 pixels and output the RGB values as <code class="font-mono text-indigo-600 dark:text-indigo-400">R, G, B-R, G, B-...</code>
+                    Resize any image to 40×40 pixels and output the RGB values as <code class="font-mono text-indigo-600 dark:text-indigo-400">R, G, B-R, G, B-...</code>
                 </p>
             </div>
 
@@ -99,11 +99,11 @@
                     <p id="fileInfo" class="mt-3 text-xs font-mono text-slate-500 dark:text-slate-400 truncate hidden"></p>
                 </div>
 
-                <!-- Scaled 43x43 preview -->
+                <!-- Scaled 40x40 preview -->
                 <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col items-center">
                     <div class="w-full flex items-center justify-between mb-3">
                         <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                            2. Preview (43×43 px)
+                            2. Preview (40×40 px)
                         </h2>
                         <span class="text-xs font-mono px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                             pixelated
@@ -117,11 +117,11 @@
                             <svg class="w-10 h-10 mx-auto mb-2 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"></path>
                             </svg>
-                            <p class="text-xs">Your 43×43 preview will appear here</p>
+                            <p class="text-xs">Your 40×40 preview will appear here</p>
                         </div>
 
-                        <!-- Scaled 43x43 canvas stretched visually -->
-                        <canvas id="previewCanvas" width="43" height="43" class="hidden w-full h-full object-contain pixelated"></canvas>
+                        <!-- Scaled 40x40 canvas stretched visually -->
+                        <canvas id="previewCanvas" width="40" height="40" class="hidden w-full h-full object-contain pixelated"></canvas>
                     </div>
                 </div>
             </section>
@@ -148,7 +148,11 @@
                     <div class="grid grid-cols-3 gap-3 mb-4">
                         <div class="bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 rounded-xl p-3 text-center">
                             <p class="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">Dimensions</p>
-                            <p class="text-sm sm:text-base font-bold font-mono text-slate-800 dark:text-slate-100 mt-0.5">43 × 43</p>
+                            <p class="text-sm sm:text-base font-bold font-mono text-slate-800 dark:text-slate-100 mt-0.5">40 × 40</p>
+                        </div>
+                        <div class="bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 rounded-xl p-3 text-center">
+                            <p class="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">Pixels</p>
+                            <p id="statPixels" class="text-sm sm:text-base font-bold font-mono text-indigo-600 dark:text-indigo-400 mt-0.5">0 / 1,600</p>
                         </div>
                         <div class="bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 rounded-xl p-3 text-center">
                             <p class="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">Pixels</p>
@@ -192,8 +196,8 @@
 
     <script>
         // Dimension constants
-        const TARGET_WIDTH = 43;
-        const TARGET_HEIGHT = 43;
+        const TARGET_WIDTH = 40;
+        const TARGET_HEIGHT = 40;
         const TOTAL_PIXELS = TARGET_WIDTH * TARGET_HEIGHT;
 
         // DOM references
@@ -265,7 +269,7 @@
             const mode = formatSelect.value;
             const pixelStrings = [];
 
-            // Iterate over all 1,849 pixels (4 bytes per pixel: R, G, B, A)
+            // Iterate over all 1,600 pixels (4 bytes per pixel: R, G, B, A)
             for (let i = 0; i < currentImageData.length; i += 4) {
                 const r = currentImageData[i];
                 const g = currentImageData[i + 1];
@@ -282,7 +286,7 @@
             outputArea.value = resultString;
 
             // Update stats
-            statPixels.textContent = `${formatNumber(TOTAL_PIXELS)} / 1,849`;
+            statPixels.textContent = `${formatNumber(TOTAL_PIXELS)} / 1,600`;
             statLength.textContent = `${formatNumber(resultString.length)} chars`;
 
             // Enable action buttons
@@ -291,7 +295,7 @@
         }
 
         /**
-         * Handle uploaded image file: read, resize on 43x43 canvas, and extract pixels
+         * Handle uploaded image file: read, resize on 40x40 canvas, and extract pixels
          * @param {File} file - Selected file
          */
         function handleImageFile(file) {
@@ -311,7 +315,7 @@
                 const img = new Image();
                 img.onload = () => {
                     try {
-                        // Ensure canvas is strictly 43x43
+                        // Ensure canvas is strictly 40x40
                         previewCanvas.width = TARGET_WIDTH;
                         previewCanvas.height = TARGET_HEIGHT;
 
@@ -319,23 +323,23 @@
                         ctx.fillStyle = '#FFFFFF';
                         ctx.fillRect(0, 0, TARGET_WIDTH, TARGET_HEIGHT);
 
-                        // Enable high-quality smoothing when downscaling to 43x43
+                        // Enable high-quality smoothing when downscaling to 40x40
                         ctx.imageSmoothingEnabled = true;
                         ctx.imageSmoothingQuality = 'high';
 
-                        // Draw resized image across the 43x43 canvas
+                        // Draw resized image across the 40x40 canvas
                         ctx.drawImage(img, 0, 0, TARGET_WIDTH, TARGET_HEIGHT);
 
                         // Show canvas, hide placeholder
                         previewPlaceholder.classList.add('hidden');
                         previewCanvas.classList.remove('hidden');
 
-                        // Extract RGBA data for all 1,849 pixels
+                        // Extract RGBA data for all 1,600 pixels
                         const imageDataObj = ctx.getImageData(0, 0, TARGET_WIDTH, TARGET_HEIGHT);
                         currentImageData = imageDataObj.data;
 
                         generateOutput();
-                        showToast('Image converted to 43×43 RGB!', '✓');
+                        showToast('Image converted to 40×40 RGB!', '✓');
                     } catch (err) {
                         console.error('Error processing image:', err);
                         showToast('Failed to process image.', '⚠️');
@@ -421,7 +425,7 @@
                 const url = URL.createObjectURL(blob);
                 const link = document.createElement('a');
                 link.href = url;
-                link.download = `${currentBaseFileName}_rgb_43x43.txt`;
+                link.download = `${currentBaseFileName}_rgb_40x40.txt`;
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
@@ -444,7 +448,7 @@
             previewCanvas.classList.add('hidden');
             previewPlaceholder.classList.remove('hidden');
             ctx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
-            statPixels.textContent = '0 / 1,849';
+            statPixels.textContent = '0 / 1,600';
             statLength.textContent = '0 chars';
             copyBtn.disabled = true;
             downloadBtn.disabled = true;
