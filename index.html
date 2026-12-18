@@ -1,87 +1,109 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Image to RGB Converter (40x40 px)</title>
+    <title>Image to RGB Converter (43x43 px)</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
-            darkMode: 'media',
+            darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
                     }
                 }
             }
         };
     </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
+        /* Crisp pixel rendering for the scaled 43x43 preview */
         .pixelated {
             image-rendering: -moz-crisp-edges;
             image-rendering: -webkit-crisp-edges;
             image-rendering: pixelated;
             image-rendering: crisp-edges;
         }
+        /* Subtle custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background-color: rgba(100, 116, 139, 0.4);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background-color: rgba(100, 116, 139, 0.7);
+        }
     </style>
 </head>
-<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen antialiased transition-colors">
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen antialiased transition-colors duration-200">
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-2 opacity-0">
+        <div id="toastInner" class="flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-700 dark:border-slate-200">
+            <span id="toastIcon">✓</span>
+            <span id="toastMessage">Done!</span>
+        </div>
+    </div>
 
-    <!-- Main Container -->
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
-
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
         <!-- Header -->
         <header class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">
             <div>
                 <h1 class="text-2xl sm:text-3xl font-bold tracking-tight bg-gradient-to-r from-indigo-600 to-cyan-500 dark:from-indigo-400 dark:to-cyan-400 bg-clip-text text-transparent">
-                    RGB Extractor 40×40
+                    RGB Extractor 43×43
                 </h1>
                 <p class="mt-1 text-sm sm:text-base text-slate-600 dark:text-slate-400">
-                    Resize any image to 40×40 pixels and output the RGB values as <code class="font-mono text-indigo-600 dark:text-indigo-400">R, G, B-R, G, B-...</code>
+                    Resize any image to 43×43 pixels and output the RGB values as <code class="font-mono text-indigo-600 dark:text-indigo-400">R, G, B-R, G, B-...</code>
                 </p>
             </div>
-            <div class="text-xs font-medium text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 shadow-sm self-start sm:self-auto">
-                Supports PNG, JPEG, WEBP, GIF, BMP
-            </div>
+
+            <!-- Theme Toggle -->
+            <button id="themeToggle" type="button" class="self-start sm:self-auto inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                <span id="themeIcon">☀️</span>
+                <span id="themeLabel">Light Mode</span>
+            </button>
         </header>
 
-        <!-- Content Grid -->
+        <!-- Main Grid -->
         <main class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
             <!-- Left Column: Upload & Preview -->
             <section class="lg:col-span-5 flex flex-col gap-6">
-
-                <!-- Drag & Drop Zone -->
-                <div id="dropZone"
-                     class="bg-white dark:bg-slate-900 border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-400 rounded-2xl p-6 text-center cursor-pointer transition-all shadow-sm group">
-                    <input type="file" id="imageInput" accept="image/*" class="hidden">
-
-                    <div class="w-12 h-12 mx-auto mb-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center group-hover:scale-105 transition-transform">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
-                        </svg>
-                    </div>
-
-                    <h2 class="text-sm font-semibold text-slate-800 dark:text-slate-100">
-                        1. Upload an image
+                <!-- Dropzone Card -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
+                        1. Upload Image
                     </h2>
-                    <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                        Drag & drop a file here, or <span class="text-indigo-600 dark:text-indigo-400 font-medium underline underline-offset-2">browse</span>
-                    </p>
-                    <p id="fileNameDisplay" class="mt-3 text-xs font-mono text-slate-600 dark:text-slate-300 truncate hidden"></p>
+                    <label id="dropZone" for="fileInput" class="group relative flex flex-col items-center justify-center w-full h-44 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-400 bg-slate-50 dark:bg-slate-950/60 cursor-pointer transition-all p-4 text-center">
+                        <input id="fileInput" type="file" accept="image/*" class="sr-only">
+                        <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                        </div>
+                        <p class="text-sm font-medium text-slate-700 dark:text-slate-200">
+                            Click to choose or drag &amp; drop an image
+                        </p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                            PNG, JPEG, WebP, GIF, BMP supported
+                        </p>
+                    </label>
+                    <p id="fileInfo" class="mt-3 text-xs font-mono text-slate-500 dark:text-slate-400 truncate hidden"></p>
                 </div>
 
-                <!-- Scaled 40x40 preview -->
+                <!-- Scaled 43x43 preview -->
                 <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col items-center">
                     <div class="w-full flex items-center justify-between mb-3">
                         <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                            2. Preview (40×40 px)
+                            2. Preview (43×43 px)
                         </h2>
                         <span class="text-xs font-mono px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                             pixelated
@@ -95,58 +117,30 @@
                             <svg class="w-10 h-10 mx-auto mb-2 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"></path>
                             </svg>
-                            <p class="text-xs">Your 40×40 preview will appear here</p>
+                            <p class="text-xs">Your 43×43 preview will appear here</p>
                         </div>
 
-                        <!-- Scaled 40x40 canvas stretched visually -->
-                        <canvas id="previewCanvas" width="40" height="40" class="hidden w-full h-full object-contain pixelated"></canvas>
-
-                        <!-- Loading Overlay -->
-                        <div id="loadingOverlay" class="hidden absolute inset-0 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm flex items-center justify-center">
-                            <div class="w-8 h-8 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
-                        </div>
+                        <!-- Scaled 43x43 canvas stretched visually -->
+                        <canvas id="previewCanvas" width="43" height="43" class="hidden w-full h-full object-contain pixelated"></canvas>
                     </div>
-
-                    <p class="mt-3 text-[11px] text-slate-500 dark:text-slate-400 text-center">
-                        Transparent pixels are blended onto a white background before extraction.
-                    </p>
                 </div>
-
             </section>
 
-            <!-- Right Column: Controls, Stats & Output -->
-            <section class="lg:col-span-7 flex flex-col">
+            <!-- Right Column: Output & Controls -->
+            <section class="lg:col-span-7 flex flex-col gap-6">
                 <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col h-full">
-
-                    <!-- Toolbar -->
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
                         <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                             3. RGB Output
                         </h2>
 
-                        <div class="flex flex-wrap items-center gap-2">
-                            <label for="formatSelect" class="sr-only">Output format</label>
-                            <select id="formatSelect"
-                                    class="text-xs font-medium bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                                <option value="spaced">R, G, B-R, G, B-... (default)</option>
-                                <option value="compact">R,G,B-R,G,B-... (no spaces)</option>
+                        <!-- Format Selector (No "All hyphens" option) -->
+                        <div class="flex items-center gap-2">
+                            <label for="formatSelect" class="text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">Format:</label>
+                            <select id="formatSelect" class="text-xs sm:text-sm font-mono bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="spaced">R, G, B-R, G, B (default)</option>
+                                <option value="compact">R,G,B-R,G,B (no spaces)</option>
                             </select>
-
-                            <button id="copyBtn" type="button" disabled
-                                    class="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed text-white transition-colors shadow-sm">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
-                                </svg>
-                                Copy
-                            </button>
-
-                            <button id="downloadBtn" type="button" disabled
-                                    class="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 disabled:opacity-40 disabled:cursor-not-allowed text-white transition-colors shadow-sm">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-                                </svg>
-                                .txt
-                            </button>
                         </div>
                     </div>
 
@@ -154,125 +148,170 @@
                     <div class="grid grid-cols-3 gap-3 mb-4">
                         <div class="bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 rounded-xl p-3 text-center">
                             <p class="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">Dimensions</p>
-                            <p class="text-sm sm:text-base font-bold font-mono text-slate-800 dark:text-slate-100 mt-0.5">40 × 40</p>
+                            <p class="text-sm sm:text-base font-bold font-mono text-slate-800 dark:text-slate-100 mt-0.5">43 × 43</p>
                         </div>
                         <div class="bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 rounded-xl p-3 text-center">
                             <p class="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">Pixels</p>
-                            <p id="statPixels" class="text-sm sm:text-base font-bold font-mono text-indigo-600 dark:text-indigo-400 mt-0.5">0 / 1,600</p>
+                            <p id="statPixels" class="text-sm sm:text-base font-bold font-mono text-indigo-600 dark:text-indigo-400 mt-0.5">0 / 1,849</p>
                         </div>
                         <div class="bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 rounded-xl p-3 text-center">
-                            <p class="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">Output Length</p>
+                            <p class="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">Output Size</p>
                             <p id="statLength" class="text-sm sm:text-base font-bold font-mono text-cyan-600 dark:text-cyan-400 mt-0.5">0 chars</p>
                         </div>
                     </div>
 
                     <!-- Output Textarea -->
-                    <div class="flex-1 flex flex-col min-h-[260px]">
-                        <textarea id="outputArea" readonly
-                                  placeholder="Upload an image on the left to generate the RGB output here..."
-                                  class="flex-1 w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4 font-mono text-xs leading-relaxed text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"></textarea>
+                    <div class="relative flex-1 min-h-[260px] mb-4">
+                        <textarea id="outputArea" readonly placeholder="Upload an image to generate RGB values formatted as R, G, B-R, G, B-..." class="w-full h-full min-h-[260px] p-3.5 rounded-xl font-mono text-xs leading-relaxed bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y"></textarea>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button id="copyBtn" type="button" disabled class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 dark:disabled:bg-slate-800 disabled:text-slate-500 text-white shadow-sm transition-colors cursor-pointer disabled:cursor-not-allowed">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                            </svg>
+                            Copy Output
+                        </button>
+
+                        <button id="downloadBtn" type="button" disabled class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 dark:disabled:bg-slate-800 disabled:text-slate-500 text-white shadow-sm transition-colors cursor-pointer disabled:cursor-not-allowed">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                            </svg>
+                            Download .TXT
+                        </button>
+
+                        <button id="clearBtn" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">
+                            Clear
+                        </button>
                     </div>
                 </div>
             </section>
-
         </main>
-    </div>
-
-    <!-- Toast Notification Container -->
-    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-16 opacity-0 transition-all duration-300 pointer-events-none">
-        <div id="toastInner" class="px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white bg-slate-900 dark:bg-indigo-600 flex items-center gap-2">
-            <span id="toastMessage">Notification</span>
-        </div>
     </div>
 
     <script>
         // Dimension constants
-        const TARGET_WIDTH = 40;
-        const TARGET_HEIGHT = 40;
+        const TARGET_WIDTH = 43;
+        const TARGET_HEIGHT = 43;
         const TOTAL_PIXELS = TARGET_WIDTH * TARGET_HEIGHT;
 
-        // DOM Elements
+        // DOM references
         const dropZone = document.getElementById('dropZone');
-        const imageInput = document.getElementById('imageInput');
-        const fileNameDisplay = document.getElementById('fileNameDisplay');
+        const fileInput = document.getElementById('fileInput');
+        const fileInfo = document.getElementById('fileInfo');
+        const previewPlaceholder = document.getElementById('previewPlaceholder');
         const previewCanvas = document.getElementById('previewCanvas');
         const ctx = previewCanvas.getContext('2d', { willReadFrequently: true });
-        const previewPlaceholder = document.getElementById('previewPlaceholder');
-        const loadingOverlay = document.getElementById('loadingOverlay');
         const formatSelect = document.getElementById('formatSelect');
-        const copyBtn = document.getElementById('copyBtn');
-        const downloadBtn = document.getElementById('downloadBtn');
         const outputArea = document.getElementById('outputArea');
         const statPixels = document.getElementById('statPixels');
         const statLength = document.getElementById('statLength');
+        const copyBtn = document.getElementById('copyBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const themeLabel = document.getElementById('themeLabel');
         const toast = document.getElementById('toast');
-        const toastInner = document.getElementById('toastInner');
         const toastMessage = document.getElementById('toastMessage');
+        const toastIcon = document.getElementById('toastIcon');
 
-        // App State
+        // App state
         let currentImageData = null;
         let currentBaseFileName = 'image';
         let toastTimeout = null;
 
         /**
-         * Display a temporary toast notification (instead of alert())
-         * @param {string} message - Message to display
-         * @param {'info'|'success'|'error'} type - Visual style
-         */
-        function showToast(message, type = 'info') {
-            if (toastTimeout) clearTimeout(toastTimeout);
-
-            toastMessage.textContent = message;
-            toastInner.className = 'px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white flex items-center gap-2';
-
-            if (type === 'success') {
-                toastInner.classList.add('bg-emerald-600');
-            } else if (type === 'error') {
-                toastInner.classList.add('bg-rose-600');
-            } else {
-                toastInner.classList.add('bg-slate-900', 'dark:bg-indigo-600');
-            }
-
-            toast.classList.remove('translate-y-16', 'opacity-0');
-            toastTimeout = setTimeout(() => {
-                toast.classList.add('translate-y-16', 'opacity-0');
-            }, 3000);
-        }
-
-        /**
-         * Format integer with comma thousands separators (e.g., 1,600)
-         * @param {number} num - Integer to format
+         * Format integer with commas for readability
+         * @param {number} num
          * @returns {string}
          */
         function formatNumber(num) {
-            return num.toLocaleString('en-US');
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
         }
 
         /**
-         * Handle uploaded image file: read, resize on 40x40 canvas, and extract pixels
+         * Show non-blocking toast notification
+         * @param {string} message
+         * @param {string} icon
+         */
+        function showToast(message, icon = '✓') {
+            if (toastTimeout) {
+                clearTimeout(toastTimeout);
+            }
+            toastMessage.textContent = message;
+            toastIcon.textContent = icon;
+            toast.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => {
+                    toast.classList.add('hidden');
+                }, 300);
+            }, 2500);
+        }
+
+        /**
+         * Build formatted RGB output string from stored pixel data
+         */
+        function generateOutput() {
+            if (!currentImageData) {
+                return;
+            }
+
+            const mode = formatSelect.value;
+            const pixelStrings = [];
+
+            // Iterate over all 1,849 pixels (4 bytes per pixel: R, G, B, A)
+            for (let i = 0; i < currentImageData.length; i += 4) {
+                const r = currentImageData[i];
+                const g = currentImageData[i + 1];
+                const b = currentImageData[i + 2];
+
+                if (mode === 'compact') {
+                    pixelStrings.push(`${r},${g},${b}`);
+                } else {
+                    pixelStrings.push(`${r}, ${g}, ${b}`);
+                }
+            }
+
+            const resultString = pixelStrings.join('-');
+            outputArea.value = resultString;
+
+            // Update stats
+            statPixels.textContent = `${formatNumber(TOTAL_PIXELS)} / 1,849`;
+            statLength.textContent = `${formatNumber(resultString.length)} chars`;
+
+            // Enable action buttons
+            copyBtn.disabled = false;
+            downloadBtn.disabled = false;
+        }
+
+        /**
+         * Handle uploaded image file: read, resize on 43x43 canvas, and extract pixels
          * @param {File} file - Selected file
          */
         function handleImageFile(file) {
             if (!file || !file.type.startsWith('image/')) {
-                showToast('Please select a valid image file (PNG, JPEG, WEBP, etc.).', 'error');
+                showToast('Please select a valid image file.', '⚠️');
                 return;
             }
 
-            loadingOverlay.classList.remove('hidden');
-
-            // Store filename without extension for .txt download
-            currentBaseFileName = file.name.replace(/\.[^/.]+$/, '') || 'image';
-            fileNameDisplay.textContent = file.name;
-            fileNameDisplay.classList.remove('hidden');
+            // Store clean base filename for download
+            const dotIdx = file.name.lastIndexOf('.');
+            currentBaseFileName = dotIdx > 0 ? file.name.substring(0, dotIdx) : file.name;
+            fileInfo.textContent = `File: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+            fileInfo.classList.remove('hidden');
 
             const reader = new FileReader();
-
             reader.onload = (event) => {
                 const img = new Image();
-
                 img.onload = () => {
                     try {
-                        // Ensure canvas is strictly 40x40
+                        // Ensure canvas is strictly 43x43
                         previewCanvas.width = TARGET_WIDTH;
                         previewCanvas.height = TARGET_HEIGHT;
 
@@ -280,138 +319,47 @@
                         ctx.fillStyle = '#FFFFFF';
                         ctx.fillRect(0, 0, TARGET_WIDTH, TARGET_HEIGHT);
 
-                        // Enable high-quality smoothing when downscaling to 40x40
+                        // Enable high-quality smoothing when downscaling to 43x43
                         ctx.imageSmoothingEnabled = true;
                         ctx.imageSmoothingQuality = 'high';
 
-                        // Draw resized image across the 40x40 canvas
+                        // Draw resized image across the 43x43 canvas
                         ctx.drawImage(img, 0, 0, TARGET_WIDTH, TARGET_HEIGHT);
 
                         // Show canvas, hide placeholder
                         previewPlaceholder.classList.add('hidden');
                         previewCanvas.classList.remove('hidden');
 
-                        // Extract RGBA data for all 1,600 pixels
+                        // Extract RGBA data for all 1,849 pixels
                         const imageDataObj = ctx.getImageData(0, 0, TARGET_WIDTH, TARGET_HEIGHT);
                         currentImageData = imageDataObj.data;
 
-                        // Generate RGB string
                         generateOutput();
-
-                        // Enable action buttons
-                        copyBtn.disabled = false;
-                        downloadBtn.disabled = false;
-
-                        showToast('Image converted successfully!', 'success');
+                        showToast('Image converted to 43×43 RGB!', '✓');
                     } catch (err) {
-                        console.error(err);
-                        showToast('Failed to process the image.', 'error');
-                    } finally {
-                        loadingOverlay.classList.add('hidden');
+                        console.error('Error processing image:', err);
+                        showToast('Failed to process image.', '⚠️');
                     }
                 };
-
                 img.onerror = () => {
-                    loadingOverlay.classList.add('hidden');
-                    showToast('Could not load the selected image file.', 'error');
+                    showToast('Could not load the selected image.', '⚠️');
                 };
-
                 img.src = event.target.result;
             };
-
             reader.onerror = () => {
-                loadingOverlay.classList.add('hidden');
-                showToast('Error reading the file.', 'error');
+                showToast('Error reading file.', '⚠️');
             };
-
             reader.readAsDataURL(file);
         }
 
-        /**
-         * Build the hyphen-separated RGB string from extracted pixel data
-         */
-        function generateOutput() {
-            if (!currentImageData) return;
-
-            const format = formatSelect.value;
-            const values = [];
-
-            // Iterate over all 1,600 pixels (4 bytes per pixel: R, G, B, A)
-            for (let i = 0; i < currentImageData.length; i += 4) {
-                const r = currentImageData[i];
-                const g = currentImageData[i + 1];
-                const b = currentImageData[i + 2];
-
-                if (format === 'compact') {
-                    values.push(`${r},${g},${b}`);
-                } else {
-                    values.push(`${r}, ${g}, ${b}`);
-                }
-            }
-
-            const resultString = values.join('-');
-            outputArea.value = resultString;
-
-            // Update stats
-            statPixels.textContent = `${formatNumber(TOTAL_PIXELS)} / 1,600`;
-            statLength.textContent = `${formatNumber(resultString.length)} chars`;
-        }
-
-        /**
-         * Copy textarea content to clipboard using execCommand (iframe-safe)
-         */
-        function copyToClipboard() {
-            if (!outputArea.value) return;
-
-            try {
-                outputArea.focus();
-                outputArea.select();
-                outputArea.setSelectionRange(0, outputArea.value.length);
-
-                const successful = document.execCommand('copy');
-                if (successful) {
-                    showToast('RGB output copied to clipboard!', 'success');
-                } else {
-                    showToast('Copy failed. Please select and copy manually.', 'error');
-                }
-            } catch (err) {
-                console.error(err);
-                showToast('Copy failed. Please select and copy manually.', 'error');
-            }
-        }
-
-        /**
-         * Download the RGB output as a .txt file
-         */
-        function downloadOutput() {
-            if (!outputArea.value) return;
-
-            try {
-                const blob = new Blob([outputArea.value], { type: 'text/plain;charset=utf-8' });
-                const url = URL.createObjectURL(blob);
-                const link = document.createElement('a');
-                link.href = url;
-                link.download = `${currentBaseFileName}_rgb_40x40.txt`;
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-                URL.revokeObjectURL(url);
-                showToast('Downloaded .txt file!', 'success');
-            } catch (err) {
-                console.error(err);
-                showToast('Failed to download file.', 'error');
-            }
-        }
-
-        // Event Listeners
-        dropZone.addEventListener('click', () => imageInput.click());
-
-        imageInput.addEventListener('change', (e) => {
+        // File input change event
+        fileInput.addEventListener('change', (e) => {
             if (e.target.files && e.target.files[0]) {
                 handleImageFile(e.target.files[0]);
             }
         });
 
+        // Drag and drop events
         ['dragenter', 'dragover'].forEach((eventName) => {
             dropZone.addEventListener(eventName, (e) => {
                 e.preventDefault();
@@ -429,21 +377,91 @@
         });
 
         dropZone.addEventListener('drop', (e) => {
-            const files = e.dataTransfer && e.dataTransfer.files;
-            if (files && files[0]) {
-                handleImageFile(files[0]);
+            const dt = e.dataTransfer;
+            if (dt && dt.files && dt.files[0]) {
+                handleImageFile(dt.files[0]);
             }
         });
 
+        // Re-format output when dropdown changes
         formatSelect.addEventListener('change', () => {
             if (currentImageData) {
                 generateOutput();
-                showToast('Output format updated.', 'info');
+                showToast('Format updated!', '✓');
             }
         });
 
-        copyBtn.addEventListener('click', copyToClipboard);
-        downloadBtn.addEventListener('click', downloadOutput);
+        // Copy output to clipboard (using execCommand for iframe compatibility)
+        copyBtn.addEventListener('click', () => {
+            if (!outputArea.value) {
+                return;
+            }
+            try {
+                outputArea.select();
+                outputArea.setSelectionRange(0, outputArea.value.length);
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showToast('Copied RGB output to clipboard!', '✓');
+                } else {
+                    showToast('Copy failed. Please select and copy manually.', '⚠️');
+                }
+            } catch (err) {
+                console.error('Copy error:', err);
+                showToast('Copy failed.', '⚠️');
+            }
+        });
+
+        // Download output as .txt file
+        downloadBtn.addEventListener('click', () => {
+            if (!outputArea.value) {
+                return;
+            }
+            try {
+                const blob = new Blob([outputArea.value], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `${currentBaseFileName}_rgb_43x43.txt`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+                showToast('Downloaded .txt file!', '✓');
+            } catch (err) {
+                console.error('Download error:', err);
+                showToast('Download failed.', '⚠️');
+            }
+        });
+
+        // Clear all state and reset UI
+        clearBtn.addEventListener('click', () => {
+            currentImageData = null;
+            currentBaseFileName = 'image';
+            fileInput.value = '';
+            fileInfo.textContent = '';
+            fileInfo.classList.add('hidden');
+            outputArea.value = '';
+            previewCanvas.classList.add('hidden');
+            previewPlaceholder.classList.remove('hidden');
+            ctx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+            statPixels.textContent = '0 / 1,849';
+            statLength.textContent = '0 chars';
+            copyBtn.disabled = true;
+            downloadBtn.disabled = true;
+            showToast('Cleared!', '✓');
+        });
+
+        // Theme toggle
+        themeToggle.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            if (isDark) {
+                themeIcon.textContent = '☀️';
+                themeLabel.textContent = 'Light Mode';
+            } else {
+                themeIcon.textContent = '🌙';
+                themeLabel.textContent = 'Dark Mode';
+            }
+        });
     </script>
 </body>
 </html>
